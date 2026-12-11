@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="el"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Βίντεο</title>
+<style>html,body{margin:0;height:100%;background:#000;overflow:hidden}#p,iframe{position:absolute;inset:0;width:100%;height:100%;border:0}</style>
+</head><body><div id="p"></div>
+<script>
+// GF Άτλας v7.2 — βοηθητική σελίδα της εφαρμογής Android.
+// Σερβίρεται από https://appassets.androidplatform.net/ ώστε το ενσωματωμένο YouTube να λαμβάνει Referer
+// (χωρίς αυτό εμφανίζεται «Error 153»). Αν κάτι αποτύχει, ειδοποιεί τη σελίδα για εναλλακτική.
+(function(){
+  var m = /[?&]v=([\w-]{6,20})/.exec(location.search), v = m && m[1], sent = false;
+  function tell(kind, code){ if (sent && kind === "fail") return; if (kind === "fail") sent = true; try { parent.postMessage({vp:kind, v:v, code:String(code)}, "*"); } catch(e) {} }
+  if (!v) { tell("fail", "id"); return; }
+  var t = setTimeout(function(){ tell("fail", "timeout"); }, 15000);
+  window.onYouTubeIframeAPIReady = function(){
+    try {
+      new YT.Player("p", {host:"https://www.youtube-nocookie.com", videoId:v,
+        playerVars:{autoplay:1, playsinline:1, rel:0, modestbranding:1, origin:location.origin},
+        events:{
+          onReady:function(e){ clearTimeout(t); tell("ok", ""); try { e.target.playVideo(); } catch(_) {} },
+          onError:function(e){ clearTimeout(t); tell("fail", e && e.data); }
+        }});
+    } catch(e) { clearTimeout(t); tell("fail", "api"); }
+  };
+  var s = document.createElement("script");
+  s.src = "https://www.youtube.com/iframe_api";
+  s.onerror = function(){ clearTimeout(t); tell("fail", "net"); };
+  document.head.appendChild(s);
+})();
+</script>
+</body></html>
